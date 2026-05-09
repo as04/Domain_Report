@@ -57,7 +57,7 @@ def domain_read():
     #print(HOSTS)
 def task(host):
     '''Pinging and writing response to Redis'''
-    ping_command = "ping -c 5 " + str(host) + ""
+    # ping_command = "ping -c 5 " + str(host) + ""
     try:
         ip_host = socket.gethostbyname(host)
         #print("{}'s IP is {}".format(host, ip))
@@ -66,7 +66,11 @@ def task(host):
         CONN.hmset(host, response)
         #print("{} is an Invalid Domain.".format(host))
     try:
-        response = subprocess.check_output([ping_command], shell=True)
+        # response = subprocess.check_output([ping_command], shell=True)
+        response = subprocess.check_output(
+            ["ping", "-c", "5", host],
+            timeout=10,
+        )
         try:
             response = response.split()
             response = response[-2]
