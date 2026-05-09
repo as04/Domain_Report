@@ -47,7 +47,11 @@ try:
 except:
     print("Password not entered. Using \'\' by default.")
  
-CONN = redis.StrictRedis(host=REDIS_HOST, port=REDIS_PORT, password=REDIS_PASS)
+# CONN = redis.StrictRedis(host=REDIS_HOST, port=REDIS_PORT, password=REDIS_PASS)
+CONN = redis.StrictRedis(
+    host=REDIS_HOST, port=REDIS_PORT, password=REDIS_PASS,
+    decode_responses=True,
+)
  
 def domain_read():
     '''Read the links from the file and append to list'''
@@ -63,7 +67,8 @@ def task(host):
         #print("{}'s IP is {}".format(host, ip))
     except:
         response = {}
-        CONN.hmset(host, response)
+        # CONN.hmset(host, response)
+        CONN.hset(host, mapping=response)
         #print("{} is an Invalid Domain.".format(host))
     try:
         response = subprocess.check_output([ping_command], shell=True)
@@ -75,14 +80,14 @@ def task(host):
             response = response[1]
             #print("Average RTT of {} is {}".format(host,response))
             response = {"ip": ip_host, "avg_rtt": response}
-            CONN.hmset(host, response)
+            CONN.hset(host, mapping=response)
         except:
             response = {"ip": ip_host}
-            CONN.hmset(host, response)
+            CONN.hset(host, mapping=response)
             #print('Something wrong with the Average RTT of {}.'.format(host))
     except:
         response = {"ip": ip_host}
-        CONN.hmset(host, response)
+        CONN.hset(host, mapping=response)
         #print("Can't ping {}.".format(host))
  
 def write_report(report):
@@ -110,7 +115,8 @@ def redis_task():
     for host in HOSTS:
         res = CONN.hgetall(host)
         try:
-            res_ip = str((res[b'ip']).decode("utf-8"))
+            # res_ip = str((res[b'ip']).decode("utf-8"))
+            res_ip = res['ip']
         except:
             res_ip = None
         try:
