@@ -14,6 +14,7 @@ import socket
 import signal
 import sys
 import time
+import argparse
 from ipaddress import IPv4Address, IPv4Network
 from concurrent.futures import ThreadPoolExecutor
  
@@ -34,19 +35,17 @@ REDIS_PORT = 6379
 REDIS_PASS = ''
  
 '''Redis Creds. Order: python <scriptname> <host_name> <port> <password>'''
-try:
-    REDIS_HOST = sys.argv[1]
-except:
-    print("Host not entered. Using \'localhost\' by default.")
-try:
-    REDIS_PORT = sys.argv[2]
-except:
-    print("Port not entered. Using \'6379\' by default.")
-try:
-    REDIS_PASS = sys.argv[3]
-except:
-    print("Password not entered. Using \'\' by default.")
- 
+
+parser = argparse.ArgumentParser(description="Ping domains and generate a Redis-backed report.")
+parser.add_argument("--redis-host", default="localhost", help="Redis hostname (default: localhost)")
+parser.add_argument("--redis-port", default=6379, type=int, help="Redis port (default: 6379)")
+parser.add_argument("--redis-pass", default="", help="Redis password (default: empty)")
+args = parser.parse_args()
+
+REDIS_HOST = args.redis_host
+REDIS_PORT = args.redis_port
+REDIS_PASS = args.redis_pass
+
 CONN = redis.StrictRedis(host=REDIS_HOST, port=REDIS_PORT, password=REDIS_PASS)
  
 def domain_read():
